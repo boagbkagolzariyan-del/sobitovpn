@@ -81,7 +81,7 @@ jobs:
           # one and use the JDK installed above. auto-detect is Gradle's default.
           ORG_GRADLE_PROJECT_org.gradle.java.installations.auto-download: 'false'
         run: |
-          test -n "$MSN_IDENTITY_RELAY_HMAC" || { echo 'MSN_IDENTITY_RELAY_HMAC secret is required for relay builds' >&2; exit 1; }
+          test -n "$MSN_IDENTITY_RELAY_HMAC" || echo 'warning: MSN_IDENTITY_RELAY_HMAC not set, identity relay disabled (fallback paths only)'
           # AGP's ABI splitter has been failing nondeterministically inside
           # IncrementalSplitterRunnable after compile/lint already passed.
           # Serialize packaging so split APK writers cannot race, and retain

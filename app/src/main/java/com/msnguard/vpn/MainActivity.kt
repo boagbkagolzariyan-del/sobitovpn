@@ -2502,7 +2502,7 @@ class MainActivity : Activity() {
             .toList()
         val app = fromDisk?.takeIf { it.isNotBlank() } ?: ConnectionLog.snapshot().joinToString("\n")
         return buildString {
-            append("MSN-GUARD ")
+            append("sobitovpn ")
             append(appVersionOrNull() ?: "?")
             append(" · ")
             append(selectedProtocol.label)
@@ -2581,7 +2581,7 @@ class MainActivity : Activity() {
                         Intent.createChooser(
                             Intent(Intent.ACTION_SEND)
                                 .setType("text/plain")
-                                .putExtra(Intent.EXTRA_SUBJECT, "MSN-GUARD log")
+                                .putExtra(Intent.EXTRA_SUBJECT, "sobitovpn log")
                                 .putExtra(Intent.EXTRA_STREAM, uri)
                                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
                             Strings.t("Share log"),
@@ -2615,7 +2615,7 @@ class MainActivity : Activity() {
                         Intent.createChooser(
                             Intent(Intent.ACTION_SEND)
                                 .setType("text/plain")
-                                .putExtra(Intent.EXTRA_SUBJECT, "MSN-GUARD Log Key")
+                                .putExtra(Intent.EXTRA_SUBJECT, "sobitovpn Log Key")
                                 .putExtra(Intent.EXTRA_STREAM, uri)
                                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
                             Strings.t("Log Key"),
@@ -3952,7 +3952,7 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply { topMargin = dp(10) })
             body.addView(navRow(Strings.t("Source on GitHub"), iconRes = R.drawable.ic_github) {
-                openLink("https://github.com/mbm110/MSN-GUARD")
+                openLink("https://github.com/boagbkagolzariyan-del/sobitovpn")
             }, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -3972,7 +3972,7 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply { topMargin = dp(8) })
-            body.addView(label("MSN-GUARD ${appVersion()}", 11.5f, Sculpt.withAlpha(MUTED, 0.7f)).apply {
+            body.addView(label("sobitovpn ${appVersion()}", 11.5f, Sculpt.withAlpha(MUTED, 0.7f)).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
                 letterSpacing = spacing(0.06f)
                 setPadding(0, dp(22), 0, 0)

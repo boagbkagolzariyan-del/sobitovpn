@@ -3311,6 +3311,56 @@ ConnectionLog.record("MTU: $foxyMtu for FOXY")
         }
     }
 
+    /**
+     * sobitovpn — V2RAY: the user's own xray configs.
+     * TUN -> TunEngine -> ShardSocksFront -> xray (V2rayManager, :1840) -> server.
+     * Same shape as SHARD; the pool is the user's list instead of the public one.
+     */
+    private fun startV2rayTunnel() {
+        worker.execute {
+            try {
+                val address = Tun2SocksManager.selectPrivateAddress()
+                val v2Mtu = MtuAutoScan.tunMtu(this, MtuConfig.Method.SHARD, Tun2SocksManager.VPN_INTERFACE_MTU)
+                currentTunMtu = v2Mtu
+                ConnectionLog.record("V2Ray: creating TUN (MTU $v2Mtu)")
+                tun = Builder()
+                    .setSession("sobitovpn")
+                    .setMtu(v2Mtu)
+                    .addAddress(address.ipAddress, address.prefixLength)
+                    .addRoute("0.0.0.0", 0)
+                    .addRoute(address.subnet, address.prefixLength)
+                    .addDnsServer(address.router)
+                    .applyLanAccess(tun = address)
+                    .applyIranBypass()
+                    .applySplitTunneling()
+                    .establish() ?: error("Android could not establish the VPN interface")
+                vpnModeActive.set(true)
+                sendStatus(STATUS_CONNECTING, Strings.t("Testing your V2Ray configs…"), 10)
+                if (!V2rayManager.start(this, onProgress = { pct, _ -> publishProgress(pct.coerceIn(10, 70)) })) {
+                    error(V2rayManager.lastError.ifBlank { "No V2Ray config could be reached" })
+                }
+                sendStatus(STATUS_CONNECTING, Strings.t("Starting device routing…"), 70)
+                if (!ShardSocksFront.start(V2rayManager.SOCKS_PORT)) {
+                    error("Could not start the UDP front-end")
+                }
+                activeSocksPort = ShardSocksFront.LISTEN_PORT
+                if (!TunEngineManager.start(this, tun!!, ShardSocksFront.LISTEN_PORT, mtu = v2Mtu)) {
+                    error("Could not start device routing")
+                }
+                currentVpnIp = ""
+                sendStatus(STATUS_CONNECTED, Strings.tf("V2Ray connected via %s", V2rayManager.activeLabel))
+                repostNotification()
+                startShardTrafficPolling()
+                startWatchdog()
+            } catch (e: Exception) {
+                ConnectionLog.record("V2Ray start failed: ${e.message}")
+                ShardSocksFront.stop()
+                V2rayManager.stop()
+                failAndStop(e.message ?: "V2Ray start failed")
+            }
+        }
+    }
+
     /** Whether the user asked for a verbose log; xray's level follows it. */
     private fun verboseShardLog(): Boolean =
         profiled()
@@ -3693,8 +3743,14 @@ ConnectionLog.record("MTU: $foxyMtu for FOXY")
         // tun2socks, so demanding it would report a healthy proxy as dead on the
         // first watchdog tick and auto-reconnect would loop forever.
         val needsRouting = psiphonVpnMode || currentProtocol.contains("TOR") ||
-            currentProtocol.contains("SHARD")
+            currentProtocol.contains("SHARD") || currentProtocol.contains("V2RAY")
         if (needsRouting && !TunEngineManager.isRunningAny) return "device routing stopped"
+
+        if (currentProtocol.contains("V2RAY")) {
+            if (!V2rayManager.isRunning) return "the V2Ray process exited"
+            if (!ShardSocksFront.isRunning) return "the V2Ray front-end stopped"
+            return null
+        }
 
         // SHARD: three things can die independently, and they are reported in the
         // order that decides what the caller does about it — the two repairable ones
@@ -4916,6 +4972,16 @@ ConnectionLog.record("MTU: $foxyMtu for FOXY")
             return
         }
 
+        if (currentProtocol.contains("V2RAY")) {
+            if (proxyMode) {
+                connected.set(false)
+                failAndStop(Strings.t("V2Ray runs as a VPN — set Tunnel type back to VPN"))
+                return
+            }
+            startV2rayTunnel()
+            return
+        }
+
         // TOR is checked before PSIPHON only for symmetry with the chain marker
         // above; "TOR" and "PSIPHON" do not overlap as substrings, so the order
         // between these two is not load-bearing.
@@ -5651,6 +5717,21 @@ ConnectionLog.record("MTU: $foxyMtu for FOXY")
             if (notify) sendStatus(STATUS_DISCONNECTED)
             // A reconnect re-enters startTunnel() on the worker thread, so the
             // service must survive; only a real disconnect stops it.
+            if (teardownService) {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+            }
+            return
+        }
+
+        if (currentProtocol.contains("V2RAY")) {
+            ShardSocksFront.stop()
+            V2rayManager.stop()
+            vpnModeActive.set(false)
+            tun?.close()
+            tun = null
+            connected.set(false)
+            if (notify) sendStatus(STATUS_DISCONNECTED)
             if (teardownService) {
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()

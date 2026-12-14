@@ -3434,6 +3434,10 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply { topMargin = dp(8) })
+            body.addView(navRow(Strings.t("V2Ray configs"), V2rayManager.summary(this@MainActivity)) { editV2rayConfigs() }, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(8) })
             // Share over LAN, directly under the port it publishes.
             //
             // Moved out of the PSIPHON section: it is not Psiphon's any more. Every
@@ -7050,6 +7054,41 @@ class MainActivity : Activity() {
         dialog.show(); mirrorDialog(dialog); dialog.window?.apply { setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT)); setDimAmount(0.62f); setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT); setGravity(Gravity.BOTTOM) }; field.requestFocus()
     }
 
+    /** sobitovpn — paste V2Ray share links and/or subscription URLs, one per line. */
+    private fun editV2rayConfigs() {
+        if (TunnelStatus.isActive()) { toastShort(Strings.t("Disconnect first to change")); return }
+        val field = settingsField(value = V2rayManager.rawConfigs(this), hintText = "vless://…  vmess://…  trojan://…  ss://…  https://sub…").apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            minLines = 4; maxLines = 9
+        }
+        val dialog = Dialog(this).apply { requestWindowFeature(Window.FEATURE_NO_TITLE) }
+        val sheet = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(24), dp(24), dp(24), dp(24)); background = roundedBackground(SURFACE, 28, SURFACE) }
+        sheet.addView(LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; addView(createHeaderBackButton { dialog.dismiss() }, LinearLayout.LayoutParams(dp(48), dp(48))); addView(label(Strings.t("V2Ray configs"), 18f, INK, TypefaceStyle.MEDIUM)) })
+        sheet.addView(label(Strings.t("One per line: share links (VLESS, VMess, Trojan, Shadowsocks, SOCKS, Hysteria2) or subscription URLs. On connect they are tested in order and the first working one is used."), 13f, MUTED), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(48); topMargin = dp(-4); bottomMargin = dp(14) })
+        sheet.addView(field, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val actions = LinearLayout(this).apply { gravity = Gravity.END; orientation = LinearLayout.HORIZONTAL }
+        actions.addView(createSettingsButton(Strings.t("Paste")) {
+            val clip = (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).primaryClip
+            val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this@MainActivity)?.toString().orEmpty().trim()
+            if (text.isEmpty()) { toastShort(Strings.t("Clipboard is empty")); return@createSettingsButton }
+            val cur = field.text.toString().trim()
+            field.setText(if (cur.isEmpty()) text else cur + "\n" + text)
+        }, LinearLayout.LayoutParams(dp(90), dp(46)).apply { rightMargin = dp(8) })
+        actions.addView(createSettingsButton(Strings.t("Save")) {
+            val raw = field.text.toString().trim()
+            V2rayManager.saveConfigs(this@MainActivity, raw)
+            ConnectionLog.record("V2Ray: configs saved (" + raw.lines().count { it.isNotBlank() } + " lines)")
+            toastShort(Strings.t("V2Ray configs saved"))
+            dialog.dismiss()
+            if (raw.lines().any { it.trim().startsWith("http", true) }) {
+                Thread({ val n = runCatching { V2rayManager.refreshSubscriptions(this@MainActivity) }.getOrDefault(0); runOnUiThread { toastShort(Strings.tf("%s configs from subscriptions", n)) } }, "v2ray-sub").apply { isDaemon = true }.start()
+            }
+        })
+        sheet.addView(actions, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(14) })
+        dialog.setContentView(FrameLayout(this).apply { addView(sheet); setPadding(dp(16), 0, dp(16), dp(16)) })
+        dialog.show(); mirrorDialog(dialog); dialog.window?.apply { setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT)); setDimAmount(0.62f); setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT); setGravity(Gravity.BOTTOM) }; field.requestFocus()
+    }
+
     private fun editMtu(method: MtuConfig.Method) {
         if (TunnelStatus.isActive()) {
             toastShort(Strings.t("Disconnect first to change MTU"))
@@ -8069,6 +8108,12 @@ class MainActivity : Activity() {
         ) {
             toastShort(Strings.t("Open Settings → Foxy and sign in first"))
             showDisconnected()
+            return
+        }
+        if (config.contains("\"protocol\":\"v2ray\"") && !V2rayManager.hasConfigs(this)) {
+            toastShort(Strings.t("Add a V2Ray config first"))
+            showDisconnected()
+            editV2rayConfigs()
             return
         }
         // Clear our mirrors of the core's per-tunnel byte counters before the new
@@ -9902,7 +9947,10 @@ class MainActivity : Activity() {
          * started for SHARD. The service branches on it before touching
          * NativeCore, the same way the Psiphon and Tor names do.
          */
-        SHARD("SHARD", "shard", "Public nodes, auto-selected; no setup", true);
+        SHARD("SHARD", "shard", "Public nodes, auto-selected; no setup", true),
+
+        /** sobitovpn — the user's own VLESS/VMess/Trojan/SS/Hysteria2 configs via xray. */
+        V2RAY("V2Ray", "v2ray", "Your own VLESS / VMess / Trojan / SS configs", true);
 
         val label: String get() = Strings.t(enLabel)
         val description: String get() = Strings.t(enDescription)

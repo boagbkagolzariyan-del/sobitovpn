@@ -15,19 +15,19 @@
     <style name="Theme.MsnGuard" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <!-- mint / neon accents, straight from the approved mock -->
-        <item name="colorPrimary">#4FE3C1</item>
-        <item name="colorOnPrimary">#04070B</item>
+        <item name="colorPrimary">#00D4FF</item>
+        <item name="colorOnPrimary">#080A12</item>
         <item name="colorSecondary">#9B8CFF</item>
         <item name="colorError">#FF6B7F</item>
         <!-- void / raised / recessed surfaces -->
-        <item name="android:colorBackground">#04070B</item>
+        <item name="android:colorBackground">#080A12</item>
         <item name="colorSurface">#0B1116</item>
         <item name="colorOnSurface">#EAF6F3</item>
         <item name="colorSurfaceVariant">#111A20</item>
         <item name="colorOnSurfaceVariant">#9DB0B5</item>
         <item name="colorOutline">#1C2429</item>
-        <item name="android:navigationBarColor">#04070B</item>
-        <item name="android:statusBarColor">#04070B</item>
+        <item name="android:navigationBarColor">#080A12</item>
+        <item name="android:statusBarColor">#080A12</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.MsnGuard.AlertDialog</item>
@@ -39,7 +39,7 @@
       the Orbit console appears.
     -->
     <style name="Theme.MsnGuard.Starting" parent="Theme.MsnGuard">
-        <item name="android:windowBackground">#04070B</item>
+        <item name="android:windowBackground">#080A12</item>
    </style>
 
     <!--
@@ -60,7 +60,7 @@
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MsnGuard.Dialog</item>
         <item name="colorSurface">#0B1116</item>
         <item name="colorOnSurface">#EAF6F3</item>
-        <item name="colorPrimary">#4FE3C1</item>
+        <item name="colorPrimary">#00D4FF</item>
    </style>
 
     <style name="ShapeAppearance.MsnGuard.Dialog" parent="ShapeAppearance.Material3.MediumComponent">

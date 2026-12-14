@@ -132,31 +132,28 @@ object AppAppearance {
         val lighting: Sculpt.Lighting = Sculpt.DARK_LIGHTING,
     )
 
+    // sobitovpn — Se7en-style dark theme: near-black indigo canvas, cyan accent,
+    // violet secondary, emerald "connected".
     val ORBIT = Palette(
-        canvas = 0xFF04070B.toInt(),
-        surface = 0xFF0B1116.toInt(),
-        surfaceVariant = 0xFF111A20.toInt(),
-        ink = 0xFFEAF6F3.toInt(),
-        muted = 0xFF9DB0B5.toInt(),
-        divider = 0xFF1C2429.toInt(),
-        primary = 0xFF4FE3C1.toInt(),
-        primaryContainer = 0xFF04070B.toInt(),
-        selectedSurface = 0xFF04070B.toInt(),
-        connected = 0xFF5CE68F.toInt(),
-        connectedContainer = 0xFF11331F.toInt(),
-        faint = 0xFF5F7276.toInt(),
-        mint = 0xFF4FE3C1.toInt(),
-        violet = 0xFF9B8CFF.toInt(),
-        amber = 0xFFFFC46B.toInt(),
-        danger = 0xFFFF6B7F.toInt(),
-        // On the dark canvas the vivid accents already read as text (10-11:1),
-        // so no separate text ramp — except the failure headline, which the app
-        // has always drawn in a softer red than the dial's danger ring.
-        error = 0xFFFFB4AB.toInt(),
-        // Neon frame accents: bright enough to read as a lit outline on the
-        // near-black canvas, dimmer than a text colour would need to be.
-        neonBlue = 0xFF00C8FF.toInt(),
-        neonViolet = 0xFFB388FF.toInt(),
+        canvas = 0xFF080A12.toInt(),
+        surface = 0xFF14161F.toInt(),
+        surfaceVariant = 0xFF1B1D28.toInt(),
+        ink = 0xFFF3F4FB.toInt(),
+        muted = 0xFF9EA2B8.toInt(),
+        divider = 0xFF242634.toInt(),
+        primary = 0xFF00D4FF.toInt(),
+        primaryContainer = 0xFF080A12.toInt(),
+        selectedSurface = 0xFF20233A.toInt(),
+        connected = 0xFF10B981.toInt(),
+        connectedContainer = 0xFF0B2A20.toInt(),
+        faint = 0xFF666B82.toInt(),
+        mint = 0xFF00D4FF.toInt(),
+        violet = 0xFFA78BFA.toInt(),
+        amber = 0xFFF59E0B.toInt(),
+        danger = 0xFFEF4444.toInt(),
+        error = 0xFFFF8A8A.toInt(),
+        neonBlue = 0xFF00D4FF.toInt(),
+        neonViolet = 0xFF7C3AED.toInt(),
         lighting = Sculpt.DARK_LIGHTING,
     )
 
